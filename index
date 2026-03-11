@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>MOTOTRBO — ПРОСУНУТИЙ ТЕСТ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f5f0e6;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #2f3e4e;
+        }
+        .test-container {
+            max-width: 860px;
+            width: 100%;
+            background-color: rgba(255, 251, 245, 0.9);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 32px;
+            box-shadow: 0 15px 35px rgba(100, 80, 60, 0.12);
+            padding: 32px 28px;
+            border: 1px solid #ede6d8;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #4a5c6b;
+            margin-bottom: 6px;
+            padding-left: 5px;
+        }
+        .sub {
+            font-size: 0.95rem;
+            color: #7a8b9b;
+            margin-bottom: 25px;
+            border-left: 3px solid #cbb99f;
+            padding-left: 15px;
+        }
+        .progress-rail {
+            background-color: #e3dcd2;
+            height: 6px;
+            border-radius: 6px;
+            margin: 15px 0 25px 0;
+        }
+        .progress-fill {
+            background-color: #9b8875;
+            width: 0%;
+            height: 6px;
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+        .question-pane {
+            background-color: #fefcf8;
+            border-radius: 28px;
+            padding: 28px 25px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 1px 4px #f0e7db;
+        }
+        .q-text {
+            font-size: 1.4rem;
+            font-weight: 450;
+            color: #2c3e4f;
+            line-height: 1.4;
+            margin-bottom: 28px;
+        }
+        .option-row {
+            background-color: #ffffffd9;
+            border: 1.5px solid #e7dfd3;
+            border-radius: 60px;
+            padding: 15px 22px;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.15s, border 0.15s;
+        }
+        .option-row:hover {
+            background-color: #f6efe6;
+            border-color: #b8a58e;
+        }
+        .option-row.selected {
+            background-color: #f1e7db;
+            border-color: #9b8875;
+            box-shadow: inset 0 1px 5px #dacfbf;
+        }
+        .opt-letter {
+            width: 34px;
+            height: 34px;
+            background-color: #d6cdc0;
+            color: #2f3e4e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 1.1rem;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        .selected .opt-letter {
+            background-color: #b7a48f;
+            color: white;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0 10px;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #d9cfc0;
+            padding: 13px 22px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #4a5c6b;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex: 1 1 auto;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.02);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-primary {
+            background-color: #e0d4c4;
+            border-color: #bba68f;
+            color: #2f3e4e;
+        }
+        .btn-primary:active { background-color: #d2c1ad; }
+        .btn:active { transform: translateY(1px); }
+        .btn:disabled { opacity: 0.3; pointer-events: none; }
+        .index-info {
+            text-align: center;
+            margin-top: 15px;
+            color: #9a8b7b;
+        }
+        .result-screen, .review-screen {
+            background-color: #fefcf8;
+            border-radius: 28px;
+            padding: 30px 25px;
+        }
+        .big-score {
+            font-size: 5rem;
+            font-weight: 400;
+            color: #5b6f7e;
+            line-height: 1;
+        }
+        .percent {
+            font-size: 2rem;
+            font-weight: 300;
+            margin: 15px 0 20px;
+            color: #5b6f7e;
+        }
+        .review-item {
+            background-color: #faf6f0;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 22px;
+            border-left: 6px solid #ccc1b2;
+        }
+        .review-correct { border-left-color: #8faa8f; }
+        .review-wrong { border-left-color: #d6a39c; }
+        .badge {
+            display: inline-block;
+            background-color: #ede4d9;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin: 6px 8px 6px 0;
+        }
+        .badge-correct { background-color: #d3e0cf; color: #2b5f3b; }
+        .badge-wrong { background-color: #f3dad7; color: #9e4b43; }
+        .explain-box {
+            margin-top: 15px;
+            background-color: #f2ebe2;
+            padding: 16px;
+            border-radius: 20px;
+            border-left: 4px solid #cbb99f;
+            font-style: italic;
+        }
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 25px; }
+    </style>
+</head>
+<body>
+<div class="test-container" id="app">
+    <div v-if="!finished">
+        <h1>🧠 MOTOTRBO — ПРОСУНУТИЙ ТЕСТ</h1>
+        <div class="sub">50 складних питань · пастки · уважність</div>
+        <div class="progress-rail"><div class="progress-fill" :style="{width: progress + '%'}"></div></div>
+
+        <div class="question-pane">
+            <div class="q-text">{{ current.text }}</div>
+            <div>
+                <div v-for="(opt, idx) in current.options" :key="idx"
+                     class="option-row" :class="{selected: selectedIdx === idx}"
+                     @click="select(idx)">
+                    <span class="opt-letter">{{ String.fromCharCode(65 + idx) }}</span>
+                    <span>{{ opt }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" @click="prev" :disabled="qIndex === 0">← Назад</button>
+            <button v-if="!isLast" class="btn btn-primary" @click="next" :disabled="selectedIdx === null">Далі →</button>
+            <button v-else class="btn btn-primary" @click="finish" :disabled="selectedIdx === null">Завершити</button>
+            <button class="btn" @click="reset">Спочатку</button>
+        </div>
+        <div class="index-info">{{ qIndex + 1 }} / {{ total }}</div>
+    </div>
+
+    <div v-else>
+        <div v-if="!showReview" class="result-screen text-center">
+            <div class="big-score">{{ score }}/{{ total }}</div>
+            <div class="percent">{{ scorePercent }}%</div>
+            <div style="font-size:1.3rem; margin-bottom:30px;">
+                <span v-if="scorePercent >= 85">🏆 Експерт!</span>
+                <span v-else-if="scorePercent >= 65">📻 Досвідчений</span>
+                <span v-else>🔧 Треба ще практики</span>
+            </div>
+            <button class="btn btn-primary" style="padding:16px 40px;" @click="showReview = true">🔍 Розбір помилок</button>
+            <button class="btn" style="margin-top:15px;" @click="reset">⟲ Пройти знову</button>
+        </div>
+
+        <div v-else class="review-screen">
+            <h2 style="font-size:1.9rem; font-weight:400; margin-bottom:20px;">📋 Розбір помилок</h2>
+            <div v-for="(q, idx) in questions" :key="idx" class="review-item" :class="{'review-correct': userAnswers[idx] === q.correct, 'review-wrong': userAnswers[idx] !== q.correct}">
+                <div style="font-weight:500; font-size:1.15rem;">{{ idx+1 }}. {{ q.text }}</div>
+                <div style="margin-top:15px;">
+                    <span class="badge" :class="userAnswers[idx] === q.correct ? 'badge-correct' : 'badge-wrong'">
+                        Ваша відповідь: {{ formatAnswer(userAnswers[idx], q) }}
+                    </span>
+                    <span v-if="userAnswers[idx] !== q.correct" class="badge badge-correct">
+                        ✅ Правильно: {{ formatAnswer(q.correct, q) }}
+                    </span>
+                </div>
+                <div class="explain-box" v-html="q.explanation"></div>
+            </div>
+            <div class="text-center mt-4">
+                <button class="btn btn-primary" @click="reset">⟲ Пройти знову</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+<script>
+(function() {
+    const QUESTIONS = [
+        { //1
+            text: "Індикатор портативної радіостанції блимає подвійним зеленим. Звуку немає. Кореспондент вас чує добре. В чому причина?",
+            options: [
+                "Не співпадає ключ шифрування",
+                "Не співпадає ID ключа шифрування",
+                "Не співпадає колірний код",
+                "Не співпадає ID групового виклику"
+            ],
+            correct: 1,
+            explanation: "<strong>Увага!</strong> Подвійне блимання зеленим + тиша — не співпадає <strong>ID ключа</strong>, а не сам ключ. Якщо ключ однаковий, але ID різний — звуку не буде."
+        },
+        { //2
+            text: "Виберіть НЕправильне твердження про ключ RAS:",
+            options: [
+                "Використовується тільки на каналах з ретранслятором",
+                "Може містити символ ?",
+                "На ретранслятор можна записати тільки 1 ключ RAS",
+                "Довжина ключа може бути 20 символів"
+            ],
+            correct: 1,
+            explanation: "Ключ RAS може містити тільки літери (A-Z, a-z), цифри (0-9) та символи _, -, #, $. Символ ? заборонений."
+        },
+        { //3
+            text: "При натисканні тангенти чуєте гудок ОДРАЗУ, без паузи. Що найімовірніше?",
+            options: [
+                "Немає зв'язку з ретранслятором",
+                "Канал не запрограмований",
+                "Не обрано ім'я контакту",
+                "Не співпадає колірний код"
+            ],
+            correct: 1,
+            explanation: "<strong>Важливо:</strong> Гудок <strong>одразу</strong> — канал порожній (не запрограмований). Гудок <strong>після паузи</strong> — проблеми з ретранслятором."
+        },
+        { //4
+            text: "Яка потужність радіостанції DP4800 в діапазоні UHF (макс/мін)?",
+            options: [
+                "5 Вт / 1 Вт",
+                "4 Вт / 1 Вт",
+                "4 Вт / 0,5 Вт",
+                "5 Вт / 0,5 Вт"
+            ],
+            correct: 1,
+            explanation: "Часто плутають: VHF — 5/1 Вт, UHF — 4/1 Вт. У запитанні саме UHF."
+        },
+        { //5
+            text: "Що означає неперервне горіння червоного індикатора Disabled на ретрансляторі DR3000?",
+            options: [
+                "Живлення від 24В",
+                "Ретранслятор заблокований",
+                "Режим самотестування",
+                "Втрата зв'язку з GPS"
+            ],
+            correct: 1,
+            explanation: "Disabled — ретранслятор заблоковано (вимкнено функціонально). Не плутати з Power."
+        },
+        { //6
+            text: "Виберіть правильну відповідь: функція Site Lock (фіксація сайту) дозволяє:",
+            options: [
+                "Заблокувати ретранслятор від несанкціонованого доступу",
+                "Примусово утримувати радіостанцію на конкретному ретрансляторі в режимі роумінгу",
+                "Зафіксувати частоту передачі",
+                "Вимкнути сканування"
+            ],
+            correct: 1,
+            explanation: "Site Lock — це примусове утримання на конкретному сайті (ретрансляторі), навіть якщо є доступні інші."
+        },
+        { //7
+            text: "Скільки антен направленої дії входить до комплекту «Либідь К-2РТД»?",
+            options: ["1", "2", "3", "4"],
+            correct: 1,
+            explanation: "З конспекту: до складу «Либідь К-2РТД» входять 2 антени направленої дії."
+        },
+        { //8
+            text: "Індикатор зарядки АКБ блимає червоним. Що це означає?",
+            options: [
+                "Зарядка завершена",
+                "Акумулятор заряджений на 90%",
+                "Зарядка не відбувається (помилка)",
+                "Йде зарядка"
+            ],
+            correct: 2,
+            explanation: "Червоне блимання — несправність або проблема з акумулятором (зарядка не йде)."
+        },
+        { //9
+            text: "Під час роботи через ретранслятор частоти передачі та прийому:",
+            options: [
+                "Завжди однакові",
+                "Завжди різні",
+                "Можуть бути однаковими, якщо однаковий колірний код",
+                "Залежать від слота"
+            ],
+            correct: 1,
+            explanation: "Через ретранслятор частоти Tx та Rx завжди різні (duplex). Це обов'язкова умова."
+        },
+        { //10
+            text: "Виберіть НЕправильне твердження про функцію Read в CPS:",
+            options: [
+                "Зчитує кодплаг з радіостанції",
+                "Зчитує ключі шифрування та RAS",
+                "Не зчитує ключі з міркувань безпеки",
+                "Дозволяє зберегти конфігурацію на ПК"
+            ],
+            correct: 1,
+            explanation: "<strong>Пастка:</strong> Read <strong>НЕ</strong> зчитує ключі. Твердження, що зчитує — неправильне."
+        },
+        { //11
+            text: "Яка максимальна дальність зв'язку між двома автомобільними радіостанціями DM4600?",
+            options: ["до 10 км", "до 15 км", "до 20 км", "до 40 км"],
+            correct: 2,
+            explanation: "DM–DM: до 20 км. Не плутати з DM–DP (10 км) або DR–DP (15 км)."
+        },
+        { //12
+            text: "Що відбувається, якщо на каналі не вказано ім'я контакту (Tx Contact Name)?",
+            options: [
+                "При натисканні тангенти одразу чути гудок",
+                "При натисканні тангенти нічого не відбувається",
+                "Радіостанція переходить в режим сканування",
+                "Індикатор блимає червоним"
+            ],
+            correct: 0,
+            explanation: "Якщо не вказано контакт — при натисканні тангенти одразу чути гудок (канал не готовий до передачі)."
+        },
+        { //13
+            text: "Скільки ключів RAS можна записати в ретранслятор?",
+            options: ["До 16", "Тільки 1", "До 32", "Необмежено"],
+            correct: 1,
+            explanation: "<strong>Важливо:</strong> На ретранслятор — тільки 1 ключ RAS. На портативну — до 16."
+        },
+        { //14
+            text: "Який роз'єм на ретрансляторі SLR5500 призначений для підключення антени прийому?",
+            options: ["Tx", "Rx", "ANT", "GPS"],
+            correct: 1,
+            explanation: "Rx — Receive (прийом). Tx — Transmit (передача)."
+        },
+        { //15
+            text: "Виберіть правильну послідовність дій при програмуванні радіостанції через CPS:",
+            options: [
+                "Прочитати → змінити → записати → клонувати",
+                "Змінити → записати → прочитати",
+                "Створити новий → записати → клонувати",
+                "Клонувати → прочитати → змінити"
+            ],
+            correct: 0,
+            explanation: "Спочатку читають (Read), потім змінюють, потім записують (Write) або клонують (Clone)."
+        },
+        { //16
+            text: "Який символ можна використовувати в ключі шифрування ARC4?",
+            options: ["?", "G", "F", "_"],
+            correct: 3,
+            explanation: "В ARC4 (40 біт) дозволені тільки цифри 0-9 та літери A-F. Але символ _ дозволений в інших ключах. Уважно: в ARC4 — тільки 0-9 та A-F."
+        },
+        { //17
+            text: "Що таке Talk Around?",
+            options: [
+                "Режим роботи через два ретранслятори",
+                "Режим прямого зв'язку без ретранслятора",
+                "Режим підвищеної потужності",
+                "Режим шифрування"
+            ],
+            correct: 1,
+            explanation: "Talk Around — прямий зв'язок між радіостанціями, без ретранслятора (частоти Tx та Rx однакові)."
+        },
+        { //18
+            text: "Індикатор блимає одинарним зеленим, звук є. Що це означає?",
+            options: [
+                "Приймається зашифрований сигнал",
+                "Приймається незашифрований сигнал",
+                "Йде передача",
+                "Режим сканування"
+            ],
+            correct: 1,
+            explanation: "Одинарне блимання зеленим — прийом незашифрованої передачі (звук є). Подвійне — зашифрованої (звуку нема)."
+        },
+        { //19
+            text: "Яка максимальна кількість ретрансляторів в мережі IP Site Connect?",
+            options: ["8", "15", "16", "необмежено"],
+            correct: 1,
+            explanation: "Технічне обмеження — 15 ретрансляторів в одній мережі."
+        },
+        { //20
+            text: "Виберіть НЕправильне твердження про зони (Zones) в MOTOTRBO:",
+            options: [
+                "В одній зоні може бути до 16 каналів",
+                "Зони використовуються для збільшення кількості каналів",
+                "DP4400 підтримує до 4 зон",
+                "DP4400 має 2 зони по 16 каналів"
+            ],
+            correct: 2,
+            explanation: "DP4400 має 2 зони, а не 4. Всього 32 канали."
+        },
+        { //21
+            text: "При роботі через ретранслятор індикатор не блимає, звуку немає. Причина?",
+            options: [
+                "Не співпадають частоти прийому та передачі",
+                "Не співпадає колірний код",
+                "Розряджений акумулятор",
+                "Увімкнено режим сканування"
+            ],
+            correct: 0,
+            explanation: "Якщо частоти Tx/Rx не співпадають з ретранслятором — індикація може бути відсутня повністю."
+        },
+        { //22
+            text: "Яка потужність ретранслятора SLR5500 на мінімальному рівні?",
+            options: ["0,5 Вт", "1 Вт", "5 Вт", "10 Вт"],
+            correct: 1,
+            explanation: "SLR5500: мінімальна потужність 1 Вт, максимальна 50 Вт."
+        },
+        { //23
+            text: "Що таке RAS?",
+            options: [
+                "Алгоритм шифрування",
+                "Ключ автентифікації на ретрансляторі",
+                "Режим роботи",
+                "Тип антени"
+            ],
+            correct: 1,
+            explanation: "RAS — Restricted Access to System. Це ключ, який дозволяє радіостанції працювати через конкретний ретранслятор."
+        },
+        { //24
+            text: "Виберіть правильне твердження про колірний код (Color Code):",
+            options: [
+                "Має бути однаковим на всіх радіостанціях в мережі",
+                "Має бути різним на кожній радіостанції",
+                "Використовується тільки в аналоговому режимі",
+                "Визначає частоту передачі"
+            ],
+            correct: 0,
+            explanation: "Колірний код має бути однаковим для всіх пристроїв в одній мережі (аналог тону в аналогових системах)."
+        },
+        { //25
+            text: "Індикатор RxA на ретрансляторі SLR5500 горить неперервно зеленим. Що це означає?",
+            options: [
+                "Передача по 1 слоту",
+                "Прийом по 1 слоту",
+                "Прийом по 2 слоту",
+                "Ретранслятор заблокований"
+            ],
+            correct: 1,
+            explanation: "RxA — прийом по слоту 1 (Receive A). RxB — прийом по слоту 2."
+        },
+        { //26
+            text: "Яка максимальна кількість каналів в одній зоні DP4400?",
+            options: ["8", "16", "32", "64"],
+            correct: 1,
+            explanation: "В одній зоні — максимум 16 каналів. Всього 2 зони = 32 канали."
+        },
+        { //27
+            text: "Виберіть НЕправильне твердження про роумінг в MOTOTRBO:",
+            options: [
+                "Дозволяє автоматично перемикатися між ретрансляторами",
+                "Потребує налаштування списків роумінгу",
+                "Працює тільки в аналоговому режимі",
+                "Використовує RSSI для визначення якості сигналу"
+            ],
+            correct: 2,
+            explanation: "Роумінг працює в цифровому режимі, аналоговий режим не підтримує роумінг."
+        },
+        { //28
+            text: "Що таке IP Site Connect?",
+            options: [
+                "Технологія для з'єднання ретрансляторів через IP-мережу",
+                "Програма для програмування радіостанцій",
+                "Тип антени",
+                "Режим шифрування"
+            ],
+            correct: 0,
+            explanation: "IP Site Connect об'єднує ретранслятори через IP-мережу для розширення зони покриття."
+        },
+        { //29
+            text: "При натисканні тангенти чуєте гудок після паузи. Причина?",
+            options: [
+                "Канал не запрограмований",
+                "Немає зв'язку з ретранслятором",
+                "Не обрано контакт",
+                "Розряджений акумулятор"
+            ],
+            correct: 1,
+            explanation: "<strong>Запам'ятайте:</strong> гудок після паузи — проблеми з ретранслятором (RAS, колірний код, частоти). Гудок одразу — канал порожній."
+        },
+        { //30
+            text: "Скільки ключів шифрування можна записати в радіостанцію MOTOTRBO?",
+            options: ["8", "16", "32", "64"],
+            correct: 1,
+            explanation: "До 16 ключів шифрування на одну радіостанцію."
+        },
+        { //31
+            text: "Який тип виклику дозволяє зв'язатися з одним конкретним абонентом?",
+            options: [
+                "Груповий",
+                "Загальний",
+                "Приватний (індивідуальний)",
+                "Циркулярний"
+            ],
+            correct: 2,
+            explanation: "Приватний (індивідуальний) виклик — за ID конкретної радіостанції."
+        },
+        { //32
+            text: "Виберіть правильне твердження про функцію Clone в CPS:",
+            options: [
+                "Створює резервну копію на ПК",
+                "Записує кодплаг на іншу радіостанцію того ж типу з заміною ID",
+                "Оновлює мікропрограму",
+                "Тестує радіостанцію"
+            ],
+            correct: 1,
+            explanation: "Clone — клонування на іншу радіостанцію з автоматичною заміною ID та імені."
+        },
+        { //33
+            text: "Яка дальність зв'язку між ретранслятором та портативною радіостанцією?",
+            options: ["до 7 км", "до 10 км", "до 15 км", "до 20 км"],
+            correct: 2,
+            explanation: "DR–DP: до 15 км (з таблиці)."
+        },
+        { //34
+            text: "Що необхідно для роботи радіостанції через ретранслятор?",
+            options: [
+                "Тільки частоти",
+                "Ключ RAS, частоти, колірний код",
+                "Ключ шифрування та ID",
+                "Тільки ключ RAS"
+            ],
+            correct: 1,
+            explanation: "Обов'язково: ключ RAS, частоти (Tx/Rx) та колірний код."
+        },
+        { //35
+            text: "Індикатор зарядки АКБ блимає зеленим. Що це означає?",
+            options: [
+                "Зарядка завершена",
+                "Акумулятор заряджений на 90%",
+                "Йде зарядка",
+                "Помилка зарядки"
+            ],
+            correct: 1,
+            explanation: "Зелене блимання — 90% заряду. Неперервний зелений — повний заряд."
+        },
+        { //36
+            text: "Виберіть НЕправильне твердження про DP4800:",
+            options: [
+                "Підтримує занурення у воду до 1 м",
+                "Має 4 програмовані кнопки",
+                "Максимальна потужність у VHF 5 Вт",
+                "Мінімальна потужність у VHF 0,5 Вт"
+            ],
+            correct: 3,
+            explanation: "Мінімальна потужність DP4800 — 1 Вт, а не 0,5 Вт."
+        },
+        { //37
+            text: "Яка кількість тайм-слотів на одній частоті в цифровому режимі TDMA?",
+            options: ["1", "2", "4", "8"],
+            correct: 1,
+            explanation: "TDMA (Time Division Multiple Access) — 2 тайм-слоти на одній частоті."
+        },
+        { //38
+            text: "Пристрій, який дозволяє підключити одну антену до ретранслятора для одночасної роботи на прийом та передачу:",
+            options: ["Сплітер", "Дуплексер", "Грозозахист", "Комбайнер"],
+            correct: 1,
+            explanation: "Дуплексер розділяє частоти Tx та Rx, дозволяючи використовувати одну антену."
+        },
+        { //39
+            text: "Яка напруга живлення портативних радіостанцій DP4400/DP4800?",
+            options: ["7,5 В", "12 В", "24 В", "5 В"],
+            correct: 0,
+            explanation: "Портативні — 7,5 В. Автомобільні — 13,5 В. Ретранслятори — 12/24/220В."
+        },
+        { //40
+            text: "Виберіть правильне твердження про пароль кодплагу:",
+            options: [
+                "Захищає радіостанцію від увімкнення",
+                "Захищає файл конфігурації від несанкціонованого доступу",
+                "Шифрує радіопередачі",
+                "Блокує доступ до ретранслятора"
+            ],
+            correct: 1,
+            explanation: "Пароль кодплагу захищає саме файл конфігурації, а не радіостанцію."
+        },
+        { //41
+            text: "Що означає режим сканування (Scan) в MOTOTRBO?",
+            options: [
+                "Пошук найкращого ретранслятора",
+                "Моніторинг активності на декількох каналах",
+                "Пошук радіостанцій противника",
+                "Автоматичне перемикання частот"
